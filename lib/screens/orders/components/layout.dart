@@ -17,9 +17,10 @@ class OrderDetailLayout extends StatefulWidget {
 class _OrderDetailLayoutState extends State<OrderDetailLayout> {
   Widget buildImage(double displacementTop) {
     return Container(
-      margin: EdgeInsets.fromLTRB(0, displacementTop, 40, 40),
-      width: MediaQuery.of(context).orientation == Orientation.portrait ? MediaQuery.of(context).size.width * 0.9 : MediaQuery.of(context).size.width * 0.4,
-      height: MediaQuery.of(context).orientation == Orientation.portrait ? MediaQuery.of(context).size.width * 0.9 : MediaQuery.of(context).size.width * 0.4,
+      margin: EdgeInsets.fromLTRB(80, 550, 40, 0),
+      alignment: Alignment.center,
+      width: MediaQuery.of(context).orientation == Orientation.portrait ? MediaQuery.of(context).size.width * 0.5 : MediaQuery.of(context).size.width * 0.2,
+      height: MediaQuery.of(context).orientation == Orientation.portrait ? MediaQuery.of(context).size.width * 0.5 : MediaQuery.of(context).size.width * 0.2,
       child: Lottie.asset(
         'assets/animations/rider.json',
       ),

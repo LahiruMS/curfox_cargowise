@@ -41,7 +41,7 @@ android {
 
     defaultConfig {
         applicationId "com.curfox.curfox"
-        minSdkVersion flutter.minSdkVersion
+        minSdkVersion 19
         targetSdkVersion 33
         multiDexEnabled true
     }

@@ -1,20 +1,23 @@
 import 'dart:io';
 import 'package:curfox/infrastructure/models/data/order.dart';
-import 'package:curfox/infrastructure/services/apiService.dart';
 import 'package:curfox/infrastructure/models/data/orderReview.dart';
+import 'package:curfox/infrastructure/services/apiService.dart';
 
 class OrderService {
   static String _orderPath = "/admin/order";
   static String _riderOrderPath = "/rider/order";
 
-  static Future<dynamic> fetchOrders(filterQuery,
-      {page = 1,
-      perPage = 10,
-      noPagination = false,
-      riderOrderSortEnabled = false}) async {
+  static Future<dynamic> fetchOrders(
+    filterQuery, {
+    page = 1,
+    perPage = 10,
+    noPagination = false,
+    riderOrderSortEnabled = false,
+  }) async {
     return await ApiService.get(
-        '$_riderOrderPath?$filterQuery&page=$page&paginate=$perPage&sort=${riderOrderSortEnabled == true ? 'rider_sort_index' : '-id'}${noPagination ? '&noPagination' : ''}',
-        200);
+      '$_riderOrderPath?$filterQuery&page=$page&paginate=$perPage&sort=${riderOrderSortEnabled == true ? 'rider_sort_index' : '-id'}${noPagination ? '&noPagination' : ''}',
+      200,
+    );
   }
 
   static Future<Order> fetchOrderByID(String orderID) async {
@@ -35,39 +38,122 @@ class OrderService {
     }
   }
 
-  static Future<String?> updateStatus(List<String> waybillNumbers,
-      String statusKey, dynamic otherDetails) async {
+  static Future<String?> updateStatus(
+    List<String> waybillNumbers,
+    String statusKey,
+    dynamic otherDetails,
+  ) async {
     try {
       Map payload = {
-
         "waybill_numbers": waybillNumbers,
         "status_key": statusKey,
-        "other_details": otherDetails
+        "other_details": otherDetails,
       };
-      return await ApiService.post('$_orderPath/status-update', 202, payload,
-          onSuccess: () => 'Success');
-    } catch (e){
+      
+      String? result = await ApiService.post(
+        '$_orderPath/status-update',
+        202,
+        payload,
+        onSuccess: () => 'Success',
+      );
 
+      return result;
+    } catch (e) {
+      return e.toString();
     }
-
   }
 
-  static Future<String?> deliverOrder(List<String> waybillNumbers,
-      String statusKey, dynamic otherDetails, File signature) async {
-    try{
-      Map payload = {
+  static Future<String?> deliverOrderWithProofImages(
+    List<String> waybillNumbers,
+    String statusKey,
+    dynamic otherDetails,
+    File signature,
+    List<File> proofImages,
+  ) async {
+    try {
+
+      Map<String, String> payload = {
         'status_key': statusKey,
-        'other_details[receiver_name]': otherDetails['receiver_name'],
-        'other_details[receiver_id]': otherDetails['receiver_id'],
-        'other_details[weight]': otherDetails['weight'],
-        'waybill_numbers[]': waybillNumbers[0]
+        'other_details[receiver_name]': otherDetails['receiver_name']?.toString() ?? '',
+        'other_details[receiver_id]': otherDetails['receiver_id']?.toString() ?? '',
+        'other_details[weight]': otherDetails['weight']?.toString() ?? '1',
+        'waybill_numbers[]': waybillNumbers[0],
       };
-      return await ApiService.post('$_orderPath/status-update', 202, payload,
-          onSuccess: () => 'Success', formData: true, file: signature);
-    } catch (e){
 
+      String? result = await ApiService.postWithSignatureAndMultipleFiles(
+        '$_orderPath/status-update',
+        202,
+        payload,
+        signature,
+        proofImages,
+        onSuccess: () => 'Success',
+      );
+      return result;
+    } catch (e) {
+      return e.toString();
     }
+  }
 
+  static Future<String?> deliverOrder(
+    List<String> waybillNumbers,
+    String statusKey,
+    dynamic otherDetails,
+    File signature,
+  ) async {
+    try {
+      Map<String, String> payload = {
+        'status_key': statusKey,
+        'other_details[receiver_name]': otherDetails['receiver_name']?.toString() ?? '',
+        'other_details[receiver_id]': otherDetails['receiver_id']?.toString() ?? '',
+        'other_details[weight]': otherDetails['weight']?.toString() ?? '1',
+        'waybill_numbers[]': waybillNumbers[0],
+      };
+      return await ApiService.post(
+        '$_orderPath/status-update',
+        202,
+        payload,
+        onSuccess: () => 'Success',
+        formData: true,
+        file: signature,
+      );
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
+  static Future<String?> updateStatusWithProofImages(
+    List<String> waybillNumbers,
+    String statusKey,
+    dynamic otherDetails,
+    List<File> proofImages,
+  ) async {
+    try {
+      Map<String, String> payload = {
+        'status_key': statusKey,
+      };
+
+      for (int i = 0; i < waybillNumbers.length; i++) {
+        payload['waybill_numbers[$i]'] = waybillNumbers[i];
+      }
+
+      otherDetails.forEach((key, value) {
+        if (key != 'proofImages' && value != null) {
+          payload['other_details[$key]'] = value.toString();
+        }
+      });
+
+      String? result = await ApiService.postWithMultipleFiles(
+        '$_orderPath/status-update',
+        202,
+        payload,
+        proofImages,
+        onSuccess: () => 'Success',
+      );
+      
+      return result;
+    } catch (e) {
+      return e.toString();
+    }
   }
 
   static Future<List<OrderRemark>> getRemarks(String orderID) async {
@@ -82,14 +168,24 @@ class OrderService {
 
   static Future<dynamic> markRemarkAsRead(String orderId) async {
     return await ApiService.post(
-        '$_orderPath/$orderId/remark/mark-as-read', 200, {});
+      '$_orderPath/$orderId/remark/mark-as-read',
+      200,
+      {},
+    );
   }
 
   static Future<String?> addRemark(
-      String orderID, String remark, List<String> selectedTags) async {
+    String orderID,
+    String remark,
+    List<String> selectedTags,
+  ) async {
     Map payload = {'remark': remark, 'tags': selectedTags};
-    return await ApiService.post('$_orderPath/$orderID/remark', 201, payload,
-        onSuccess: () => 'Success');
+    return await ApiService.post(
+      '$_orderPath/$orderID/remark',
+      201,
+      payload,
+      onSuccess: () => 'Success',
+    );
   }
 
   static Future<dynamic> fetchOrderSummary() async {
@@ -102,15 +198,25 @@ class OrderService {
   }
 
   static Future<String?> updateRiderSortIndex(
-      int orderId, int oldIndex, int newIndex) async {
+    int orderId,
+    int oldIndex,
+    int newIndex,
+  ) async {
     Map payload = {"old_index": oldIndex, "new_index": newIndex};
     return await ApiService.put(
-        '$_riderOrderPath/$orderId/sort-index', 200, payload,
-        onSuccess: () => 'Success');
+      '$_riderOrderPath/$orderId/sort-index',
+      200,
+      payload,
+      onSuccess: () => 'Success',
+    );
   }
 
   static Future<String?> resetRiderSortIndex() async {
-    return await ApiService.post('$_riderOrderPath/sort-index/reset', 200, {},
-        onSuccess: () => 'Success');
+    return await ApiService.post(
+      '$_riderOrderPath/sort-index/reset',
+      200,
+      {},
+      onSuccess: () => 'Success',
+    );
   }
 }
