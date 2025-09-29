@@ -6,10 +6,10 @@ import 'main.dart';
 void main() {
   Widget configuredApp = AppConfig(
     appDisplayName: "Curfox Demo",
-    appLogo: "curfox_logo",
+    appLogo: "curfox_logo_neww",
     child: MyApp(),
   );
 
-  mainCommon(tenant: 'demo', apiUrl: ApiConfig.baseUrlProd, envTenantPrefix: 'DEMO');
+  mainCommon(tenant: 'demo', apiUrl: ApiConfig.baseUrlQA, envTenantPrefix: 'DEMO');
   runApp(configuredApp);
 }

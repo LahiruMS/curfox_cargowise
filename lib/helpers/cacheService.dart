@@ -22,8 +22,11 @@ class CacheService {
   }
 
   static Future<String?> getJWTToken() async {
+    print("🎫 Retrieving JWT token from cache");
     final storage = new FlutterSecureStorage();
-    return await storage.read(key: 'token');
+    String? token = await storage.read(key: 'token');
+    print("🎫 Retrieved token: $token");
+    return token;
   }
 
   static Future<bool> getLoggedInStatus() async {

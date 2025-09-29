@@ -55,7 +55,7 @@ class _LoginDemoState extends State<Login> {
                       Padding(
                         padding: const EdgeInsets.only(top: 30.0),
                         child: Center(
-                          child: Container(child: Image.asset('assets/images/${config!.appLogo}.png', width: 300, height: 300, fit: BoxFit.fill)),
+                          child: Container(child: Image.asset('assets/images/${config!.appLogo}.png', width: 200, height: 200, fit: BoxFit.fill)),
                         ),
                       ),
                       Padding(
@@ -104,6 +104,18 @@ class _LoginDemoState extends State<Login> {
                                         if (authenticationMessage == "Success") {
                                           StateHelpers.businessSettings = BusinessSetting.fromJson(await SettingService.fetchBusinessSettingDetails());
                                           StateHelpers.orderSettings = OrderSetting.fromJson(await SettingService.fetchOrderSetting());
+                                          try {
+                                            StateHelpers.statusSettings = await SettingService.fetchCus1Status();
+                                            print("📦 Status settings loaded: ${StateHelpers.statusSettings}");
+                                            if (StateHelpers.statusSettings == null) {
+                                              print("⚠️ Status settings is null - 'RECEIVED' tab will not be shown");
+                                            } else {
+                                              print("✅ Status settings loaded successfully - isActive: ${StateHelpers.statusSettings!.isActive}");
+                                            }
+                                          } catch (e) {
+                                            print("💥 Error loading status settings: $e");
+                                            StateHelpers.statusSettings = null;
+                                          }
                                           Navigator.pushReplacement(context, new MaterialPageRoute(builder: (context) => HomePage()));
                                         } else {
                                           await showCoolAlert(context, false, authenticationMessage!);

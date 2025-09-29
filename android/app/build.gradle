@@ -41,7 +41,7 @@ android {
 
     defaultConfig {
         applicationId "com.curfox.curfox"
-        minSdkVersion flutter.minSdkVersion
+        minSdkVersion 19
         targetSdkVersion 33
         multiDexEnabled true
     }
@@ -168,9 +168,9 @@ android {
             versionName flutterVersionName
         }
 
-        llkexpresstrial {
+        llkexpress {
             dimension "app"
-            applicationId "com.curfox.llkexpresstrial"
+            applicationId "com.curfox.llkexpress"
             versionCode flutterVersionCode.toInteger()
             versionName flutterVersionName
         }
@@ -208,30 +208,42 @@ android {
             versionCode flutterVersionCode.toInteger()
             versionName flutterVersionName
         }
-    }
-
-    signingConfigs {
-        release {
-            if (System.getenv("APP_ENV").equals("PRODUCTION") || System.getenv("APP_ENV").equals("STAGING")) {
-                def tmpFilePath = System.getProperty("user.home") + "/work/_temp/keystore/"
-                def allFilesFromDir = new File(tmpFilePath).listFiles()
-                if (allFilesFromDir != null)
-                    storeFile allFilesFromDir.first()
-                storePassword = System.getenv("CURFOX_RIDER_ALIAS_PASSWORD")
-                keyAlias = "upload"
-                keyPassword = System.getenv("CURFOX_RIDER_KEY_PASSWORD")
-            } else {
-                keyAlias keystoreProperties['keyAlias']
-                keyPassword keystoreProperties['keyPassword']
-                storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
-                storePassword keystoreProperties['storePassword']
-            }
+        desh {
+            dimension "app"
+            applicationId "com.curfox.desh"
+            versionCode flutterVersionCode.toInteger()
+            versionName flutterVersionName
+        }
+        demo_international {
+            dimension "app"
+            applicationId "com.curfox.demo_international"
+            versionCode flutterVersionCode.toInteger()
+            versionName flutterVersionName
         }
     }
 
+    // signingConfigs {
+    //     release {
+    //         if (System.getenv("APP_ENV").equals("PRODUCTION") || System.getenv("APP_ENV").equals("STAGING")) {
+    //             def tmpFilePath = System.getProperty("user.home") + "/work/_temp/keystore/"
+    //             def allFilesFromDir = new File(tmpFilePath).listFiles()
+    //             if (allFilesFromDir != null)
+    //                 storeFile allFilesFromDir.first()
+    //             storePassword = System.getenv("CURFOX_RIDER_ALIAS_PASSWORD")
+    //             keyAlias = "upload"
+    //             keyPassword = System.getenv("CURFOX_RIDER_KEY_PASSWORD")
+    //         } else {
+    //             keyAlias keystoreProperties['keyAlias']
+    //             keyPassword keystoreProperties['keyPassword']
+    //             storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+    //             storePassword keystoreProperties['storePassword']
+    //         }
+    //     }
+    // }
+
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            signingConfig signingConfigs.debug
             minifyEnabled true
             shrinkResources true
         }

@@ -2,6 +2,11 @@ import 'package:intl/intl.dart';
 import 'constants.dart';
 
 convertAndNotifyError(dynamic error){
+  // Handle HTTP 403 Forbidden specifically
+  if (error['message'] != null && error['message'].toString().contains('Forbidden')) {
+    return "Access denied: You don't have permission to perform this action. Please contact your administrator.";
+  }
+  
   if (error['message'] == null)
     return Constants.errorMessages['CURFOX-ERROR-DEFAULT']!;
   if (error['message'].runtimeType == String)

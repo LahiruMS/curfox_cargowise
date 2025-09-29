@@ -91,10 +91,14 @@ class OrderMerchant {
 
   factory OrderMerchant.fromJson(Map<String, dynamic> json) {
     return OrderMerchant(
-      name: json['business_name'],
-      address: json['pickup_address'],
-      phone: json['business_phone'],
-      city: json['business_city']['name'],
+      name: json['business_name'] ?? '',
+      address: json['pickup_address'] ?? '',
+      phone: json['business_phone'] ?? '',
+      city: json['business_city'] != null 
+        ? (json['business_city'] is Map 
+            ? json['business_city']['name'] ?? '' 
+            : json['business_city'].toString())
+        : '',
     );
   }
 }

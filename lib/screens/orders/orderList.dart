@@ -40,11 +40,19 @@ class _OrderListState extends State<OrderList> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    print('🔄 OrderList initState called');
+    print('🔍 Selected order type: ${StateHelpers.selectedOrderType}');
+    print('🔍 Selected tab index: ${StateHelpers.selectedTabIndex}');
     initializeTabs();
-    _tabController = TabController(vsync: this, initialIndex: StateHelpers.selectedTabIndex, length: tabs.length);
+    // Ensure the tab controller uses the correct initial index
+    int initialIndex = StateHelpers.selectedTabIndex < tabs.length ? StateHelpers.selectedTabIndex : 0;
+    print('🔍 Tab controller initial index: $initialIndex');
+    print('🔍 Available tabs: $tabs');
+    _tabController = TabController(vsync: this, initialIndex: initialIndex, length: tabs.length);
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
         StateHelpers.selectedTabIndex = _tabController.index;
+        print('🔍 Tab changed to index: ${_tabController.index}');
       }
     });
     _scrollController = ScrollController();
@@ -72,16 +80,48 @@ class _OrderListState extends State<OrderList> with TickerProviderStateMixin {
         {'name': 'ALL', 'key': '${Constants.orderKeys['pickupPending']},${Constants.orderKeys['pickedUp']},${Constants.orderKeys['dispatched']}'},
       ];
     } else if(StateHelpers.selectedOrderType == 'Delivery') {
+      // Initialize tabs with common elements
       tabs = [
         {'name': 'PENDING', 'key': Constants.orderKeys['deliveryPending']},
+      ];
+      
+      // Conditionally add RECEIVED tab based on statusSettings
+      // Handle case when statusSettings is null (not initialized or failed to fetch)
+      bool isReceivedDestinationRiderEnabled = StateHelpers.statusSettings?.isActive ?? false;
+      print('🔍 isReceivedDestinationRiderEnabled value: $isReceivedDestinationRiderEnabled');
+      print('🔍 StateHelpers.statusSettings value: ${StateHelpers.statusSettings}');
+      print('🔍 StateHelpers.statusSettings?.isActive: ${StateHelpers.statusSettings?.isActive}');
+      print('🔍 StateHelpers.selectedOrderType: ${StateHelpers.selectedOrderType}');
+      // bool isReceivedDestinationRiderEnabled = true;
+      if (isReceivedDestinationRiderEnabled) {
+        print('✅ Adding RECEIVED tab because isReceivedDestinationRiderEnabled is true');
+        tabs.add({'name': 'RECEIVED', 'key': Constants.orderKeys['receivedByDestinationRider']});
+      } else {
+        print('❌ NOT adding RECEIVED tab because isReceivedDestinationRiderEnabled is false');
+        if (StateHelpers.statusSettings == null) {
+          print('   Reason: StateHelpers.statusSettings is null');
+        } else if (StateHelpers.statusSettings?.isActive == false) {
+          print('   Reason: StateHelpers.statusSettings.isActive is false');
+        }
+      }
+      
+      // Add remaining tabs
+      tabs.addAll([
         {'name': 'DELIVERED', 'key': '${Constants.orderKeys['delivered-pickup']},${Constants.orderKeys['delivered']},${Constants.orderKeys['partiallyDelivered']}'},
         {'name': 'RETURNED', 'key': Constants.orderKeys['returned']},
-        {
-          'name': 'ALL',
-          'key':
-              '${Constants.orderKeys['deliveryPending']},${Constants.orderKeys['delivered-pickup']},${Constants.orderKeys['delivered']},${Constants.orderKeys['partiallyDelivered']},${Constants.orderKeys['returned']}'
-        },
-      ];
+      ]);
+      
+      // Conditionally build ALL tab key based on whether RECEIVED tab is shown
+      String allKey = Constants.orderKeys['deliveryPending']!;
+      if (isReceivedDestinationRiderEnabled) {
+        allKey += ',${Constants.orderKeys['receivedByDestinationRider']}';
+      }
+      allKey += ',${Constants.orderKeys['delivered-pickup']},${Constants.orderKeys['delivered']},${Constants.orderKeys['partiallyDelivered']},${Constants.orderKeys['returned']}';
+      
+      tabs.add({
+        'name': 'ALL',
+        'key': allKey
+      });
     } else {
       tabs = [
         {'name': 'DISPATCH-F-O', 'key': Constants.orderKeys['dispatchedFromOrigin']},
@@ -221,3 +261,4 @@ class _OrderListState extends State<OrderList> with TickerProviderStateMixin {
     );
   }
 }
+

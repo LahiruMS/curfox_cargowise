@@ -210,6 +210,13 @@ class _HomePageState extends State<HomePage> {
           child: FutureBuilder<dynamic>(
             future: futureOrderSummary,
             builder: (context, snapshot) {
+              print("📊 Order Summary Snapshot: ${snapshot.connectionState}");
+              if (snapshot.hasData) {
+                print("📊 Order Summary Data: ${snapshot.data}");
+              }
+              if (snapshot.hasError) {
+                print("❌ Order Summary Error: ${snapshot.error}");
+              }
               try {
                 if (snapshot.data
                     .toString()

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:curfox/helpers/firebaseOptions.dart';
 import 'package:curfox/infrastructure/models/data/setting/orderSetting.dart';
+import 'package:curfox/infrastructure/models/data/setting/statusSetting.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:curfox/helpers/appConfig.dart';
 import 'package:curfox/helpers/appHttpOverrides.dart';
@@ -52,15 +53,51 @@ class _MyAppState extends State<MyApp> {
   }
 
   loginProcedure(BuildContext context) async {
+    print("🔐 Starting login procedure for desh tenant");
     String? userData = await CacheService.getUserData();
+    print("👤 User data: $userData");
     String email = jsonDecode(userData!)['email'];
     String? password = await CacheService.getUserPassword();
+    print("📧 Email: $email");
+    print("🔑 Password exists: ${password != null}");
+    
     String? authenticationMessage = await AuthService.login(email, password);
+    print("🔒 Authentication result: $authenticationMessage");
+    
     if (authenticationMessage == "Success") {
-      StateHelpers.businessSettings = BusinessSetting.fromJson(await SettingService.fetchBusinessSettingDetails());
-      StateHelpers.orderSettings = OrderSetting.fromJson(await SettingService.fetchOrderSetting());
+      print("✅ Authentication successful, fetching settings");
+      try {
+        StateHelpers.businessSettings = BusinessSetting.fromJson(await SettingService.fetchBusinessSettingDetails());
+        print("🏪 Business settings loaded: ${StateHelpers.businessSettings}");
+      } catch (e) {
+        print("💥 Error loading business settings: $e");
+      }
+      
+      try {
+        StateHelpers.orderSettings = OrderSetting.fromJson(await SettingService.fetchOrderSetting());
+        print("📦 Order settings loaded: ${StateHelpers.orderSettings}");
+      } catch (e) {
+        print("💥 Error loading order settings: $e");
+      }
+      
+      try {
+        StateHelpers.statusSettings = await SettingService.fetchCus1Status();
+        print("📦 Status settings loaded: ${StateHelpers.statusSettings}");
+        if (StateHelpers.statusSettings == null) {
+          print("⚠️ Status settings is null - 'RECEIVED' tab will not be shown");
+        } else {
+          print("✅ Status settings loaded successfully - isActive: ${StateHelpers.statusSettings!.isActive}");
+        }
+      } catch (e) {
+        print("💥 Error loading status settings: $e");
+        StateHelpers.statusSettings = null;
+      }
+      
+      print("🏪 Business settings: ${StateHelpers.businessSettings}");
+      print("📦 Order settings: ${StateHelpers.orderSettings}");
       Navigator.pushReplacement(context, new MaterialPageRoute(builder: (context) => HomePage()));
     } else {
+      print("❌ Authentication failed, redirecting to login");
       Navigator.pushReplacement(context, new MaterialPageRoute(builder: (context) => Login()));
     }
   }

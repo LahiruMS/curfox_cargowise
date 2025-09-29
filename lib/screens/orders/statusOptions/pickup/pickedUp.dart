@@ -15,6 +15,8 @@ class PickedUp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Temporarily force enable for development - remove this line when backend setting is configured
+    // bool ispickupRiderDeliveryEnabled = true; // StateHelpers.orderSettings.pickupRiderDeliveryEnabled;
     bool ispickupRiderDeliveryEnabled = StateHelpers.orderSettings.pickupRiderDeliveryEnabled;
     return Container(
       child: Column(

@@ -58,9 +58,9 @@ class _OrderDetailState extends State<OrderDetail> {
           waybillNo: waybillNo, refresh: _refresh, progress: progress);
     } else if (key == Constants.orderKeys['dispatched']) {
       return Dispatched();
-    } else if (key == Constants.orderKeys['deliveryPending']) {
+    } else if (key == Constants.orderKeys['deliveryPending'] || key == Constants.orderKeys['receivedByDestinationRider']) {
       return DeliveryPending(
-          waybillNo: waybillNo, refresh: _refresh, progress: progress);
+          waybillNo: waybillNo, refresh: _refresh, progress: progress, orderStatusKey: key);
     } else if (key == Constants.orderKeys['delivered'] ||
         key == Constants.orderKeys['delivered-pickup']) {
       return Delivered();

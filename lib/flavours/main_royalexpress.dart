@@ -10,6 +10,6 @@ void main() {
     child: MyApp(),
   );
 
-  mainCommon(tenant: 'royalexpress', apiUrl: ApiConfig.baseUrlProd, envTenantPrefix: 'ROYALEXPRESS');
+  mainCommon(tenant: 'royalexpress', apiUrl: ApiConfig.baseUrlQA, envTenantPrefix: 'ROYALEXPRESS');
   runApp(configuredApp);
 }

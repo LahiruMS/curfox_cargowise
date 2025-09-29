@@ -30,6 +30,7 @@ class _OrderListTabContentState extends State<OrderListTabContent> {
   final List<String> noFurtherUpdates = [
     Constants.orderKeys['dispatched']!,
     Constants.orderKeys['receivedAtDestination']!,
+    Constants.orderKeys['receivedByDestinationRider']!,
     Constants.orderKeys['delivered']!,
     Constants.orderKeys['partiallyDelivered']!,
     Constants.orderKeys['delivered-pickup']!,
@@ -75,7 +76,33 @@ class _OrderListTabContentState extends State<OrderListTabContent> {
   }
 
   Future<dynamic> _getOrders() async {
-    return await OrderService.fetchOrders('filter[status]=${widget.orderStatusKey}&${widget.filterQuery}',
+    // Add a small delay to ensure backend has time to process the status update
+    await Future.delayed(Duration(milliseconds: 500));
+    
+    // Log the filter query for debugging
+    String statusFilter = 'filter[status]=${widget.orderStatusKey}';
+    String fullQuery = '$statusFilter&${widget.filterQuery}';
+    print('🔍 Fetching orders with query: $fullQuery');
+    
+    // For debugging - also fetch all orders to see what status values exist
+    if (widget.orderStatusKey == 'cus_1') {
+      print('🔍 DEBUG: Fetching all orders to check available status values');
+      dynamic allOrders = await OrderService.fetchOrders(widget.filterQuery,
+          page: 1, perPage: 5, riderOrderSortEnabled: Map.from(StateHelpers.appSettings)['rider_order_sort']);
+      if (allOrders is Map && allOrders['data'] is List) {
+        List allData = allOrders['data'];
+        print('🔍 DEBUG: Total orders fetched: ${allData.length}');
+        Set<String> statusKeys = Set();
+        for (var order in allData) {
+          if (order is Map && order['status'] is Map && order['status']['key'] is String) {
+            statusKeys.add(order['status']['key']);
+          }
+        }
+        print('🔍 DEBUG: Available status keys in recent orders: $statusKeys');
+      }
+    }
+    
+    return await OrderService.fetchOrders(fullQuery,
         page: page, perPage: perPage, riderOrderSortEnabled: Map.from(StateHelpers.appSettings)['rider_order_sort']);
   }
 
